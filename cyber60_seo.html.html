@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IIV Kiberxavfsizlik — 60 Kun</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0a0f1e;--bg2:#111827;--bg3:#1a2236;--bg4:#222e45;--brd:#1e3050;--cyan:#00d9f5;--green:#00e676;--amber:#ffb300;--red:#ff5252;--txt:#ddeeff;--txt2:#7a99bb;--txt3:#3a5070}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh}
+button{cursor:pointer;font-family:'Inter',sans-serif}
+a{text-decoration:none}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-thumb{background:var(--brd);border-radius:3px}
+
+.topbar{background:var(--bg2);border-bottom:1px solid var(--brd);padding:0 20px;height:52px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100}
+.logo{font-family:'JetBrains Mono',monospace;font-size:.95rem;font-weight:600;color:var(--cyan)}
+.topbar-date{margin-left:auto;font-size:.78rem;color:var(--txt2);font-family:'JetBrains Mono',monospace}
+
+.wrap{display:flex;height:calc(100vh - 52px)}
+
+/* SIDEBAR */
+.sb{width:250px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--brd);display:flex;flex-direction:column;overflow:hidden}
+.sb-top{padding:12px;border-bottom:1px solid var(--brd)}
+.sb-prog-wrap{background:var(--bg3);border-radius:8px;padding:10px 12px;margin-bottom:10px}
+.sb-prog-lbl{font-size:.68rem;font-weight:700;color:var(--txt2);margin-bottom:6px;letter-spacing:.5px}
+.sb-bar{height:5px;background:var(--bg4);border-radius:3px;overflow:hidden}
+.sb-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--green));border-radius:3px;transition:width .5s}
+.sb-nums{display:flex;justify-content:space-between;font-size:.68rem;color:var(--txt3);margin-top:4px;font-family:'JetBrains Mono',monospace}
+.sb-filters{display:flex;flex-wrap:wrap;gap:4px}
+.sb-f{padding:5px 10px;border-radius:6px;border:1px solid var(--brd);background:transparent;color:var(--txt2);font-size:.72rem;font-weight:600;transition:all .15s}
+.sb-f:hover{border-color:var(--cyan);color:var(--cyan)}
+.sb-f.on{background:rgba(0,217,245,.1);border-color:var(--cyan);color:var(--cyan)}
+.sb-list{flex:1;overflow-y:auto;padding:8px}
+.sb-item{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:7px;border:none;background:transparent;width:100%;text-align:left;transition:all .15s;cursor:pointer;border-left:2px solid transparent}
+.sb-item:hover{background:var(--bg3)}
+.sb-item.sel{background:rgba(0,217,245,.07);border-left-color:var(--cyan)}
+.sb-item.done{opacity:.5}
+.sb-item.tod{border-left-color:var(--amber)!important;background:rgba(255,179,0,.05)!important}
+.sb-chk{width:15px;height:15px;border:1.5px solid var(--brd);border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:.58rem;flex-shrink:0}
+.sb-item.done .sb-chk{background:var(--green);border-color:var(--green);color:#000}
+.sb-dt{font-size:.65rem;color:var(--cyan);font-family:'JetBrains Mono',monospace;min-width:44px}
+.sb-nm{font-size:.73rem;color:var(--txt2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:140px}
+
+/* MAIN */
+.main{flex:1;overflow-y:auto;padding:20px}
+
+/* DASH */
+.hero{background:linear-gradient(135deg,var(--bg2),var(--bg3));border:1px solid var(--brd);border-radius:14px;padding:22px;margin-bottom:16px}
+.hero h1{font-size:1.4rem;font-weight:700;margin-bottom:4px}
+.hero p{color:var(--txt2);font-size:.88rem}
+.hero-tag{display:inline-block;margin-top:8px;background:rgba(0,230,118,.1);border:1px solid rgba(0,230,118,.25);color:var(--green);border-radius:20px;font-size:.73rem;font-weight:600;padding:3px 10px}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.sc{background:var(--bg2);border:1px solid var(--brd);border-radius:11px;padding:14px;text-align:center}
+.sv{font-family:'JetBrains Mono',monospace;font-size:1.7rem;font-weight:700;color:var(--cyan)}
+.sl{font-size:.7rem;color:var(--txt2);margin-top:2px}
+
+.today-btn{background:linear-gradient(135deg,rgba(0,217,245,.07),rgba(0,230,118,.04));border:1px solid rgba(0,217,245,.2);border-radius:13px;padding:18px;display:flex;align-items:center;gap:14px;width:100%;text-align:left;transition:all .2s;margin-bottom:16px;cursor:pointer}
+.today-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,217,245,.1)}
+.t-emo{font-size:2.2rem;flex-shrink:0}
+.t-dt{font-size:.72rem;color:var(--cyan);font-family:'JetBrains Mono',monospace;margin-bottom:3px}
+.t-ttl{font-size:.95rem;font-weight:700;margin-bottom:3px}
+.t-dsc{font-size:.8rem;color:var(--txt2)}
+
+.ph-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ph-card{background:var(--bg2);border:1px solid var(--brd);border-radius:11px;padding:14px;cursor:pointer;transition:all .2s}
+.ph-card:hover{border-color:var(--cyan);transform:translateY(-1px)}
+.ph-card .pce{font-size:1.5rem;margin-bottom:6px}
+.ph-card h4{font-size:.85rem;font-weight:700;margin-bottom:2px}
+.ph-card p{font-size:.7rem;color:var(--txt2)}
+.ph-bar{height:4px;background:var(--bg4);border-radius:2px;margin-top:8px;overflow:hidden}
+.ph-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--green));border-radius:2px;transition:width .5s}
+.ph-n{font-size:.67rem;color:var(--txt3);margin-top:3px;font-family:'JetBrains Mono',monospace}
+
+/* DAY VIEW */
+#dv{display:none}
+.back{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:7px;border:1px solid var(--brd);background:transparent;color:var(--txt2);font-size:.78rem;margin-bottom:14px;transition:all .15s}
+.back:hover{border-color:var(--cyan);color:var(--cyan)}
+
+.dh{background:var(--bg2);border:1px solid var(--brd);border-radius:13px;padding:18px;margin-bottom:14px;display:flex;gap:14px;align-items:flex-start}
+.dh-num{font-family:'JetBrains Mono',monospace;font-size:1.8rem;font-weight:700;color:var(--cyan);background:rgba(0,217,245,.08);border:1px solid rgba(0,217,245,.2);border-radius:9px;padding:8px 14px;flex-shrink:0;line-height:1}
+.dh-meta{flex:1}
+.dh-badge{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--cyan);background:rgba(0,217,245,.08);border:1px solid rgba(0,217,245,.15);border-radius:20px;padding:2px 9px;margin-bottom:5px}
+.dh-meta h2{font-size:1.1rem;font-weight:700;margin-bottom:4px}
+.dh-meta p{font-size:.83rem;color:var(--txt2);line-height:1.6}
+.motiv{background:rgba(255,179,0,.06);border:1px solid rgba(255,179,0,.2);border-radius:7px;padding:7px 11px;font-size:.8rem;color:var(--amber);margin-top:7px}
+
+/* TABS */
+.tabs{display:flex;gap:3px;background:var(--bg2);border:1px solid var(--brd);border-radius:9px;padding:4px;margin-bottom:14px}
+.tab{flex:1;padding:8px 4px;border-radius:6px;border:none;background:transparent;color:var(--txt2);font-size:.75rem;font-weight:600;transition:all .15s}
+.tab:hover{background:var(--bg3);color:var(--txt)}
+.tab.on{background:var(--bg3);color:var(--cyan)}
+.panel{display:none}
+.panel.on{display:block}
+
+/* THEORY */
+.tb{background:var(--bg2);border:1px solid var(--brd);border-radius:13px;overflow:hidden}
+.ts{padding:18px;border-bottom:1px solid var(--brd)}
+.ts:last-child{border-bottom:none}
+.tt{font-size:.72rem;font-weight:700;color:var(--cyan);letter-spacing:1px;margin-bottom:12px;display:flex;align-items:center;gap:7px}
+.tt::after{content:'';flex:1;height:1px;background:var(--brd)}
+.tx{font-size:.86rem;line-height:1.8;color:var(--txt2)}
+.tx p{margin-bottom:9px}
+.tx strong,.hl{color:var(--cyan);font-weight:600}
+.ib{background:rgba(0,217,245,.04);border:1px solid rgba(0,217,245,.15);border-left:3px solid var(--cyan);border-radius:0 8px 8px 0;padding:11px 15px;margin:11px 0;font-size:.83rem;line-height:1.8}
+.ib b{color:var(--cyan)}
+.wb{background:rgba(255,179,0,.05);border:1px solid rgba(255,179,0,.2);border-left:3px solid var(--amber);border-radius:0 8px 8px 0;padding:11px 15px;margin:11px 0;font-size:.83rem;color:#ffd54f;line-height:1.7}
+.gb{background:rgba(0,230,118,.05);border:1px solid rgba(0,230,118,.2);border-left:3px solid var(--green);border-radius:0 8px 8px 0;padding:11px 15px;margin:11px 0;font-size:.83rem;color:#b9f6ca;line-height:1.7}
+.terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin:10px 0}
+.term{background:var(--bg3);border:1px solid var(--brd);border-radius:8px;padding:10px 12px}
+.tk{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-size:.75rem;font-weight:600;margin-bottom:3px}
+.term p{font-size:.76rem;color:var(--txt2);line-height:1.5}
+.tl{list-style:none}
+.tl li{padding:5px 0 5px 18px;position:relative;font-size:.83rem;color:var(--txt2);line-height:1.5;border-bottom:1px solid rgba(30,48,80,.4)}
+.tl li:last-child{border-bottom:none}
+.tl li::before{content:'▸';position:absolute;left:0;color:var(--cyan)}
+.cb{background:var(--bg);border:1px solid var(--brd);border-radius:7px;padding:11px;margin:9px 0;font-family:'JetBrains Mono',monospace;font-size:.78rem;line-height:1.8;color:#e8f4ff}
+.kw{color:#7c4dff}.st{color:#00e676}.fn{color:#00d9f5}.cm{color:#3a5070;font-style:italic}
+
+/* VIDEO */
+.vg{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:11px;padding:18px}
+.vc{background:var(--bg3);border:1px solid var(--brd);border-radius:10px;overflow:hidden;transition:all .2s}
+.vc:hover{border-color:var(--cyan);transform:translateY(-2px)}
+.vth{height:120px;background:var(--bg4);display:flex;align-items:center;justify-content:center;font-size:2.2rem;position:relative}
+.vpl{position:absolute;width:36px;height:36px;background:var(--cyan);color:#000;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem;padding-left:3px}
+.vi{padding:11px}
+.vi h4{font-size:.82rem;font-weight:600;margin-bottom:3px;line-height:1.4}
+.vi p{font-size:.7rem;color:var(--txt2)}
+.vtag{display:inline-block;font-size:.62rem;background:rgba(0,230,118,.1);border:1px solid rgba(0,230,118,.25);color:var(--green);border-radius:9px;padding:2px 7px;margin-top:4px}
+.vnote{padding:6px 18px 18px;text-align:center;font-size:.75rem;color:var(--txt3)}
+
+/* PRACTICE */
+.pw{padding:18px;display:flex;flex-direction:column;gap:12px}
+.pc{background:var(--bg3);border:1px solid var(--brd);border-radius:10px;padding:14px}
+.pc h4{font-size:.88rem;font-weight:700;margin-bottom:10px}
+.ps{display:flex;flex-direction:column;gap:7px}
+.pst{display:flex;gap:9px}
+.pn{width:20px;height:20px;background:rgba(0,217,245,.1);border:1px solid rgba(0,217,245,.25);color:var(--cyan);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:.65rem;font-weight:700;flex-shrink:0;margin-top:1px}
+.pt{font-size:.82rem;color:var(--txt2);line-height:1.6;padding-top:1px}
+
+/* QUIZ */
+.qw{padding:18px}
+.qtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.qtop h3{font-size:.95rem;font-weight:700}
+.qpr{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--txt2);background:var(--bg3);border:1px solid var(--brd);padding:3px 9px;border-radius:20px}
+.qpb{height:4px;background:var(--bg4);border-radius:2px;overflow:hidden;margin-bottom:14px}
+.qpf{height:100%;background:linear-gradient(90deg,var(--cyan),var(--green));border-radius:2px;transition:width .3s}
+.qc{background:var(--bg2);border:1px solid var(--brd);border-radius:12px;padding:18px;margin-bottom:12px}
+.qnum{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--cyan);margin-bottom:7px;letter-spacing:1px}
+.qtxt{font-size:.92rem;font-weight:600;line-height:1.5;margin-bottom:14px}
+.qopts{display:flex;flex-direction:column;gap:7px}
+.qopt{display:flex;align-items:center;gap:9px;padding:11px 14px;border-radius:8px;border:1px solid var(--brd);background:var(--bg3);color:var(--txt);font-size:.85rem;text-align:left;transition:all .15s}
+.qopt:not([disabled]):hover{border-color:var(--cyan);color:var(--cyan);background:rgba(0,217,245,.05)}
+.qopt.ok{border-color:var(--green)!important;background:rgba(0,230,118,.08)!important;color:var(--green)!important}
+.qopt.ng{border-color:var(--red)!important;background:rgba(255,82,82,.08)!important;color:var(--red)!important}
+.ql{width:22px;height:22px;background:var(--bg4);border-radius:5px;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:.65rem;font-weight:700;color:var(--txt2);flex-shrink:0}
+.qopt.ok .ql{background:var(--green);color:#000}
+.qopt.ng .ql{background:var(--red);color:#fff}
+.qexp{margin-top:11px;padding:11px 13px;border-radius:8px;font-size:.8rem;line-height:1.6;display:none}
+.qexp.on{display:block}
+.qexp.ok{background:rgba(0,230,118,.07);border:1px solid rgba(0,230,118,.2);color:#b9f6ca}
+.qexp.ng{background:rgba(255,82,82,.07);border:1px solid rgba(255,82,82,.2);color:#ffcdd2}
+.qnav{display:flex;gap:8px;align-items:center;margin-top:12px}
+.qsc{font-size:.8rem;color:var(--txt2);flex:1;text-align:center}
+.score-box{background:var(--bg2);border:1px solid var(--brd);border-radius:12px;padding:28px;text-align:center;display:none}
+.score-box.on{display:block}
+.sbig{font-family:'JetBrains Mono',monospace;font-size:3rem;font-weight:700;color:var(--cyan)}
+.smsg{color:var(--txt2);margin-top:6px;font-size:.85rem}
+.sico{font-size:2.2rem;margin-top:10px;display:block}
+
+/* CHAT */
+.chw{padding:18px;display:flex;flex-direction:column;height:450px}
+.chm{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:9px;padding-bottom:8px}
+.chm::-webkit-scrollbar{width:3px}
+.chm::-webkit-scrollbar-thumb{background:var(--brd);border-radius:2px}
+.mr{display:flex;gap:7px;align-items:flex-end}
+.mr.u{flex-direction:row-reverse}
+.mav{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem;flex-shrink:0}
+.bav{background:linear-gradient(135deg,var(--cyan),#7c4dff)}
+.uav{background:linear-gradient(135deg,var(--green),var(--cyan))}
+.mb{max-width:78%;padding:9px 13px;border-radius:11px;font-size:.83rem;line-height:1.6}
+.mr.b .mb{background:var(--bg3);border:1px solid var(--brd);border-bottom-left-radius:3px}
+.mr.u .mb{background:rgba(0,217,245,.1);border:1px solid rgba(0,217,245,.2);border-bottom-right-radius:3px}
+.mt{font-size:.6rem;color:var(--txt3);margin-top:2px}
+.mr.u .mt{text-align:right}
+.qq{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}
+.qqb{padding:4px 10px;border-radius:18px;border:1px solid var(--brd);background:var(--bg3);color:var(--txt2);font-size:.72rem;transition:all .15s}
+.qqb:hover{border-color:var(--cyan);color:var(--cyan)}
+.cir{display:flex;gap:7px;padding-top:9px;border-top:1px solid var(--brd)}
+.ci{flex:1;background:var(--bg3);border:1px solid var(--brd);border-radius:8px;padding:8px 12px;color:var(--txt);font-family:'Inter',sans-serif;font-size:.85rem;outline:none;transition:border-color .2s}
+.ci:focus{border-color:var(--cyan)}
+.ci::placeholder{color:var(--txt3)}
+
+/* DONE BTN */
+.db{width:100%;padding:12px;border-radius:8px;border:1px solid var(--green);background:rgba(0,230,118,.06);color:var(--green);font-family:'Inter',sans-serif;font-size:.88rem;font-weight:700;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:7px;margin-top:16px}
+.db:hover{background:rgba(0,230,118,.12)}
+.db.dn{opacity:.6}
+
+/* BTNS */
+.btn{padding:8px 16px;border-radius:7px;border:none;font-family:'Inter',sans-serif;font-size:.8rem;font-weight:600;transition:all .15s}
+.bp{background:var(--cyan);color:#000}.bp:hover{background:#00b8d4}
+.bo{background:transparent;border:1px solid var(--brd);color:var(--txt2)}.bo:hover{border-color:var(--cyan);color:var(--cyan)}
+.bsm{padding:5px 11px;font-size:.75rem}
+
+@media(max-width:650px){.sb{display:none}.stats{grid-template-columns:1fr 1fr}.ph-cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">🛡️ CyberAcad — IIV 60 Kun</div>
+  <div class="topbar-date" id="topDate">📅 25-Aprel 2026</div>
+</div>
+
+<div class="wrap">
+  <aside class="sb">
+    <div class="sb-top">
+      <div class="sb-prog-wrap">
+        <div class="sb-prog-lbl">PROGRESS</div>
+        <div class="sb-bar"><div class="sb-fill" id="sbf" style="width:0%"></div></div>
+        <div class="sb-nums"><span id="sbdn">0 bajarildi</span><span>/ 60</span></div>
+      </div>
+      <div class="sb-filters">
+        <button class="sb-f on" onclick="filt(null,this)">Hammasi</button>
+        <button class="sb-f" onclick="filt(0,this)">📘 1-bosqich</button>
+        <button class="sb-f" onclick="filt(1,this)">💻 2-bosqich</button>
+        <button class="sb-f" onclick="filt(2,this)">🏆 3-bosqich</button>
+      </div>
+    </div>
+    <div class="sb-list" id="sbl"></div>
+  </aside>
+
+  <main class="main">
+    <div id="dash">
+      <div class="hero">
+        <h1 id="hg">Xayrli kun! 👋</h1>
+        <p>IIV Akademiyasi — Kiberxavfsizlik yo'nalishi, 60 kunlik tayyorgarlik</p>
+        <span class="hero-tag" id="htag">🚀 Birinchi qadam!</span>
+      </div>
+      <div class="stats">
+        <div class="sc"><div class="sv" id="s1">0</div><div class="sl">Bajarildi ✅</div></div>
+        <div class="sc"><div class="sv" id="s2">60</div><div class="sl">Qoldi ⏳</div></div>
+        <div class="sc"><div class="sv" id="s3">0</div><div class="sl">Streak 🔥</div></div>
+        <div class="sc"><div class="sv" id="s4">0%</div><div class="sl">Progress 📊</div></div>
+      </div>
+      <button class="today-btn" onclick="openToday()">
+        <div class="t-emo" id="temo">🛡️</div>
+        <div>
+          <div class="t-dt" id="tdt">25-Aprel — 1-kun</div>
+          <div class="t-ttl" id="tttl">Bugungi darsni boshlang</div>
+          <div class="t-dsc" id="tdsc">Bosing va o'rganishni boshlang!</div>
+        </div>
+      </button>
+      <div class="ph-cards">
+        <div class="ph-card" onclick="filt(0,null)"><div class="pce">📘</div><h4>1-Bosqich</h4><p>Nazariya asoslari<br>Apr 25 — May 14</p><div class="ph-bar"><div class="ph-fill" id="pb0" style="width:0%"></div></div><div class="ph-n" id="pn0">0/20</div></div>
+        <div class="ph-card" onclick="filt(1,null)"><div class="pce">💻</div><h4>2-Bosqich</h4><p>Algoritm + Amaliyot<br>May 15 — Jun 3</p><div class="ph-bar"><div class="ph-fill" id="pb1" style="width:0%"></div></div><div class="ph-n" id="pn1">0/20</div></div>
+        <div class="ph-card" onclick="filt(2,null)"><div class="pce">🏆</div><h4>3-Bosqich</h4><p>Simulyatsiya<br>Jun 4 — Jun 24</p><div class="ph-bar"><div class="ph-fill" id="pb2" style="width:0%"></div></div><div class="ph-n" id="pn2">0/20</div></div>
+      </div>
+    </div>
+
+    <div id="dv">
+      <button class="back" onclick="showDash()">← Orqaga</button>
+      <div class="dh">
+        <div class="dh-num" id="dvn">01</div>
+        <div class="dh-meta">
+          <div class="dh-badge" id="dvd">25-Aprel 2026</div>
+          <h2 id="dvt">Mavzu</h2>
+          <p id="dvds">Tavsif</p>
+          <div class="motiv" id="dvm">💪 Har kun bir qadam!</div>
+        </div>
+      </div>
+      <div class="tabs">
+        <button class="tab on" onclick="stab('th',this)">📖 Nazariya</button>
+        <button class="tab" onclick="stab('vi',this)">🎬 Videolar</button>
+        <button class="tab" onclick="stab('pr',this)">💻 Amaliyot</button>
+        <button class="tab" onclick="stab('qu',this)">🧠 Test</button>
+        <button class="tab" onclick="stab('ch',this)">💬 Suhbat</button>
+      </div>
+      <div id="pth" class="panel on"></div>
+      <div id="pvi" class="panel"></div>
+      <div id="ppr" class="panel"></div>
+      <div id="pqu" class="panel"></div>
+      <div id="pch" class="panel"></div>
+      <button class="db" id="dob" onclick="togDone()">✅ Kun bajarildi deb belgilash</button>
+    </div>
+  </main>
+</div>
+
+<script>
+// ===== 60 KUNLIK MA'LUMOTLAR =====
+var DM = [
+  // 1-BOSQICH (0-19)
+  {p:0,e:"💾",t:"Bit va Bayt — Kompyuter Tili"},
+  {p:0,e:"🖥️",t:"Kompyuter Qurilmalari — Hardware"},
+  {p:0,e:"⌨️",t:"Input va Output Qurilmalar"},
+  {p:0,e:"📝",t:"MS Word — Formatlash Asoslari"},
+  {p:0,e:"📊",t:"MS Excel — Jadval va Formulalar"},
+  {p:0,e:"🌐",t:"Internet va Tarmoq Asoslari"},
+  {p:0,e:"🛡️",t:"Kiberxavfsizlik — Tahdidlar va Himoya"},
+  {p:0,e:"🔢",t:"Sanoq Tizimlari — 2lik, 8lik, 16lik"},
+  {p:0,e:"⚙️",t:"Operatsion Tizimlar — Windows, Linux"},
+  {p:0,e:"📁",t:"Fayl Tizimi va Kengaytmalar"},
+  {p:0,e:"💿",t:"Dasturiy Ta'minot Turlari"},
+  {p:0,e:"📝",t:"MS Word — Jadval va Ro'yxatlar"},
+  {p:0,e:"📝",t:"MS Word — Sarlavha va Mundarija"},
+  {p:0,e:"📊",t:"MS Excel — IF va Nested IF"},
+  {p:0,e:"📊",t:"MS Excel — Diagrammalar"},
+  {p:0,e:"🔐",t:"Kiberxavfsizlik — CIA Triad"},
+  {p:0,e:"🌐",t:"Brauzer va Internet Amaliyoti"},
+  {p:0,e:"📡",t:"Tarmoq Qurilmalari — Router, Firewall"},
+  {p:0,e:"💪",t:"Word + Excel Kompleks Mashq"},
+  {p:0,e:"✅",t:"1-Bosqich Yakuniy Takrorlash"},
+  // 2-BOSQICH (20-39)
+  {p:1,e:"🔄",t:"Algoritm Nima? Asosiy Tushunchalar"},
+  {p:1,e:"📊",t:"Blok-Sxema — Algoritm Ko'rinishi"},
+  {p:1,e:"🔀",t:"Tarmoqlanuvchi Algoritmlar"},
+  {p:1,e:"🔁",t:"Takrorlanuvchi Algoritmlar — Tsikl"},
+  {p:1,e:"🐍",t:"Python — print, input, O'zgaruvchilar"},
+  {p:1,e:"🐍",t:"Python — if / elif / else"},
+  {p:1,e:"🐍",t:"Python — for va while Tsikllari"},
+  {p:1,e:"🐍",t:"Python — Funksiyalar (def)"},
+  {p:1,e:"📁",t:"Fayl va Papka Boshqarish Amaliyoti"},
+  {p:1,e:"📦",t:"Arxivlash — WinRAR va ZIP"},
+  {p:1,e:"📝",t:"Word Tezlik Mashqi — 20 daqiqa"},
+  {p:1,e:"📊",t:"Excel Tezlik Mashqi — 15 daqiqa"},
+  {p:1,e:"🎤",t:"Suhbat Tayyorligi — Motivatsiya"},
+  {p:1,e:"🎤",t:"Suhbat Tayyorligi — Kiberxavfsizlik"},
+  {p:1,e:"🔐",t:"Parol Xavfsizligi va 2FA"},
+  {p:1,e:"🛡️",t:"Kiberxavfsizlik Amaliyoti"},
+  {p:1,e:"🐍",t:"Python — Amaliy Dasturlar Yozish"},
+  {p:1,e:"📋",t:"Word + Excel + Fayl Kompleks Mashq"},
+  {p:1,e:"🔧",t:"Zaif Tomonlarni Mustahkamlash"},
+  {p:1,e:"✅",t:"2-Bosqich Yakuniy Takrorlash"},
+  // 3-BOSQICH (40-59)
+  {p:2,e:"🎯",t:"Simulyatsiya 1 — Nazariy + Word"},
+  {p:2,e:"🔍",t:"Xatolar Tahlili — 1"},
+  {p:2,e:"🎯",t:"Simulyatsiya 2 — Nazariy + Excel"},
+  {p:2,e:"🔍",t:"Xatolar Tahlili — 2"},
+  {p:2,e:"🎯",t:"Simulyatsiya 3 — Internet + Fayl"},
+  {p:2,e:"🎤",t:"Suhbat Simulyatsiyasi — Video Mashq"},
+  {p:2,e:"🎯",t:"Simulyatsiya 4 — Python + Algoritm"},
+  {p:2,e:"🔧",t:"Kuchsiz Tomonlar — Maxsus Mashq"},
+  {p:2,e:"🎯",t:"Simulyatsiya 5 — To'liq Imtihon"},
+  {p:2,e:"😴",t:"Dam Olish va Engil Takrorlash"},
+  {p:2,e:"⏱️",t:"Simulyatsiya 6 — Vaqt O'lchab"},
+  {p:2,e:"🔧",t:"Zaif Tomonlar — Yakuniy Tuzatish"},
+  {p:2,e:"📝",t:"Word Mukammal Amaliyot"},
+  {p:2,e:"📊",t:"Excel Mukammal Amaliyot"},
+  {p:2,e:"📚",t:"Kiberatamalar Lug'ati"},
+  {p:2,e:"🎤",t:"Suhbat — Yakuniy Tayyorlik"},
+  {p:2,e:"🎯",t:"Simulyatsiya 7 — Eng Yakuniy"},
+  {p:2,e:"🏃",t:"Jismoniy Tayyorgarlik + Dam"},
+  {p:2,e:"📖",t:"Barcha Mavzular Ko'z Yugurtirish"},
+  {p:2,e:"🏆",t:"IMTIHON KUNI — OMAD! 🎉"}
+];
+
+// ===== NAZARIYA KONTENTI =====
+function getTheory(i) {
+  var d = DM[i];
+  var theories = {
+    0: '<div class="tb"><div class="ts"><div class="tt">💾 BIT VA BAYT</div><div class="tx"><p>Kompyuter faqat ikkita holatni tushunadi: <strong>tok bor (1)</strong> va <strong>tok yo\'q (0)</strong>. Bu <strong class="hl">ikkilik sanoq tizimi</strong>.</p></div><div class="ib"><b>📏 O\'lchov birliklari:</b><br>🔹 1 Bit = 0 yoki 1<br>🔹 1 Bayt = 8 Bit<br>🔹 1 KB = 1024 Bayt<br>🔹 1 MB = 1024 KB<br>🔹 1 GB = 1024 MB<br>🔹 1 TB = 1024 GB</div></div><div class="ts"><div class="tt">🔢 IKKILIK TIZIM</div><div class="terms"><div class="term"><div class="tk">5 → ikkilik</div><p>101 (4+0+1=5)</p></div><div class="term"><div class="tk">10 → ikkilik</div><p>1010 (8+2=10)</p></div><div class="term"><div class="tk">255 → ikkilik</div><p>11111111 (8 bit)</p></div><div class="term"><div class="tk">FF (hex)</div><p>= 255 o\'nlikda</p></div></div><div class="wb">⚡ 1 KB = 1000 EMAS — <b>1024</b> Bayt! (ikkilik tizimda 2¹⁰=1024)</div></div></div>',
+
+    1: '<div class="tb"><div class="ts"><div class="tt">🖥️ HARDWARE</div><div class="terms"><div class="term"><div class="tk">CPU</div><p>Kompyuter miyasi. Intel, AMD. GHz da o\'lchanadi.</p></div><div class="term"><div class="tk">RAM</div><p>Vaqtinchalik xotira. O\'chsa yo\'qoladi. 4-32GB.</p></div><div class="term"><div class="tk">HDD</div><p>Magnit disk. Sekin, arzon. 500GB-4TB.</p></div><div class="term"><div class="tk">SSD</div><p>Chip disk. Tezroq, qimmat. 128GB-4TB.</p></div><div class="term"><div class="tk">GPU</div><p>Videokarta. Ekranga tasvir. Gaming, AI.</p></div><div class="term"><div class="tk">Motherboard</div><p>Barcha qismlarni birlashtiradi.</p></div></div></div><div class="ts"><div class="tt">⚡ RAM vs HDD/SSD</div><div class="ib"><b>RAM:</b> Tez, vaqtinchalik, o\'chsa yo\'qoladi. Ochiq dasturlar.<br><br><b>HDD/SSD:</b> Doimiy, o\'chsa saqlanadi. Fayllar, dasturlar.</div><div class="wb">⚡ Imtihonda: RAM=vaqtinchalik, HDD/SSD=doimiy!</div></div></div>',
+
+    2: '<div class="tb"><div class="ts"><div class="tt">📥 INPUT qurilmalar</div><div class="terms"><div class="term"><div class="tk">⌨️ Klaviatura</div><p>Matn kiritish.</p></div><div class="term"><div class="tk">🖱️ Sichqoncha</div><p>Boshqarish.</p></div><div class="term"><div class="tk">📷 Veb-kamera</div><p>Video kiritish.</p></div><div class="term"><div class="tk">🎤 Mikrofon</div><p>Ovoz kiritish.</p></div><div class="term"><div class="tk">📄 Skaner</div><p>Hujjat raqamlashtirish.</p></div></div></div><div class="ts"><div class="tt">📤 OUTPUT qurilmalar</div><div class="terms"><div class="term"><div class="tk">🖥️ Monitor</div><p>Tasvirni ko\'rsatish.</p></div><div class="term"><div class="tk">🖨️ Printer</div><p>Qog\'ozga chop etish.</p></div><div class="term"><div class="tk">🔊 Dinamik</div><p>Ovoz chiqarish.</p></div></div><div class="wb">⚡ Sensorli ekran (Touchscreen) = HAM INPUT, HAM OUTPUT!</div></div></div>',
+
+    3: '<div class="tb"><div class="ts"><div class="tt">📝 WORD YORLIQLARI</div><div class="ib"><b>Asosiy:</b><br>Ctrl+B — Qalin | Ctrl+I — Kursiv | Ctrl+U — Tagiga chiziq<br>Ctrl+E — Markaz | Ctrl+J — Kenglik | Ctrl+L — Chap<br>Ctrl+S — Saqlash | Ctrl+Z — Bekor | Ctrl+A — Hammasini</div></div><div class="ts"><div class="tt">📏 SAHIFA SOZLASH</div><div class="ib"><b>Rasmiy hujjat standarti:</b><br>◀ Chap: <b>3 sm</b> | ▶ O\'ng: <b>1.5 sm</b><br>▲ Yuqori: <b>2 sm</b> | ▼ Past: <b>2 sm</b><br><br>Layout → Margins → Custom Margins</div><div class="wb">⚡ Sarlavha standarti: Times New Roman, 16pt, Bold, Markaz!</div></div></div>',
+
+    4: '<div class="tb"><div class="ts"><div class="tt">📊 EXCEL ASOSLARI</div><div class="terms"><div class="term"><div class="tk">Katak (Cell)</div><p>A1, B2 — ustun+qator.</p></div><div class="term"><div class="tk">Diapazon</div><p>A1:C5 — A1 dan C5 gacha.</p></div></div><div class="ib"><b>⚠️ Formulalar = bilan boshlanadi!</b><br><br>=SUM(A1:A10) — yig\'indi<br>=AVERAGE(A1:A10) — o\'rtacha<br>=MAX(A1:A10) — eng katta<br>=MIN(A1:A10) — eng kichik<br>=IF(shart,"rost","yolg\'on") — shart</div></div><div class="ts"><div class="tt">🔀 IF FUNKSIYASI</div><div class="cb">=<span class="fn">IF</span>(<span class="st">B2&gt;=55</span>, <span class="st">"O\'tdi"</span>, <span class="st">"Qoldi"</span>)</div><div class="wb">⚡ Nested IF da qavslar soniga diqqat!</div></div></div>',
+
+    5: '<div class="tb"><div class="ts"><div class="tt">🌐 INTERNET ASOSLARI</div><div class="ib">🌍 <b>Internet</b> — global tarmoq<br>🏢 <b>Intranet</b> — ichki tashkilot tarmog\'i<br>🔒 <b>URL:</b> https://example.com/page<br>&nbsp;&nbsp;→ https=protokol, example.com=domen</div></div><div class="ts"><div class="tt">📡 TARMOQ TUSHUNCHALARI</div><div class="terms"><div class="term"><div class="tk">IP manzil</div><p>192.168.1.1 — qurilma manzili.</p></div><div class="term"><div class="tk">DNS</div><p>google.com→IP ga o\'giradi.</p></div><div class="term"><div class="tk">HTTPS</div><p>Shifrlangan. Qulf belgisi.</p></div><div class="term"><div class="tk">Router</div><p>Tarmoqlar orasida yo\'naltiradi.</p></div><div class="term"><div class="tk">Firewall</div><p>Ruxsatsiz kirishni bloklaydi.</p></div></div><div class="wb">⚡ CMD→ipconfig bilan o\'z IP manzilingizni toping!</div></div></div>',
+
+    6: '<div class="tb"><div class="ts"><div class="tt">🦠 ZARARLI DASTURLAR</div><div class="terms"><div class="term"><div class="tk">🦠 Virus</div><p>O\'z nusxasini yaratib tarqaladi.</p></div><div class="term"><div class="tk">🐴 Troyan</div><p>Foydali ko\'rinishda — zararli.</p></div><div class="term"><div class="tk">🐛 Worm</div><p>Tarmoq orqali avtomatik.</p></div><div class="term"><div class="tk">🔒 Ransomware</div><p>Shifrlaydi, pul talab qiladi.</p></div><div class="term"><div class="tk">🎣 Fishing</div><p>Soxta sayt orqali parol o\'g\'irlash.</p></div><div class="term"><div class="tk">💥 DDoS</div><p>Ko\'p so\'rov — serverni to\'sish.</p></div></div></div><div class="ts"><div class="tt">🛡️ HIMOYA</div><div class="gb">✅ 12+ belgili parol (harf+son+belgi)<br>✅ 2FA — SMS yoki Authenticator app<br>✅ OS yangilanishlari<br>✅ Antivirus: Windows Defender<br>✅ Backup — zaxira nusxa</div><div class="wb">⚡ CIA Triad: Confidentiality + Integrity + Availability</div></div></div>'
+  };
+
+  if (theories[i]) return theories[i];
+
+  // Generic theory for other days
+  return '<div class="tb"><div class="ts"><div class="tt">📖 ' + d.t + '</div><div class="tx"><p>Bu kun <strong class="hl">' + d.t + '</strong> mavzusini o\'rganamiz.</p><p>Videolar bo\'limidagi darslarni ko\'rib, amaliyot topshiriqlarini bajaring. Keyin testni yeching!</p></div><div class="wb">💪 Maqsad: Video → Amaliyot → Test → ✅ Bajarildi!</div></div><div class="ts"><div class="tt">✅ BUGUNGI TOPSHIRIQ</div><ul class="tl"><li>Mavzu bo\'yicha videoni to\'liq ko\'ring</li><li>Asosiy tushunchalarni daftarga yozing</li><li>Amaliyot topshiriqlarini bajaring</li><li>Testni yeching — 80%+ bo\'lsa yaxshi!</li><li>Bajarildi deb belgilang ✅</li></ul></div></div>';
+}
+
+// ===== QUIZ MA'LUMOTLARI =====
+var QBANK = [
+  {q:"1 GB necha MB?",o:["100","512","1000","1024"],a:3,e:"1 GB = 1024 MB. Ikkilik tizimda 2¹⁰=1024."},
+  {q:"RAM qanday xotira?",o:["Doimiy","Vaqtinchalik","Tashqi","Zaxira"],a:1,e:"RAM vaqtinchalik — o'chsa yo'qoladi!"},
+  {q:"CPU nima?",o:["Xotira","Kompyuter miyasi","Disk","Ekran"],a:1,e:"CPU = Central Processing Unit — barcha hisoblashlar."},
+  {q:"Fishing nima?",o:["Virus","Soxta sayt orqali parol o'g'irlash","DDoS","Shifrlash"],a:1,e:"Phishing — soxta sayt/email orqali ma'lumot o'g'irlash."},
+  {q:"HTTPS nima?",o:["Tezroq","Shifrlangan protokol","Antivirus","Bepul"],a:1,e:"HTTPS = HTTP + SSL/TLS shifrlash. Qulf belgisi."},
+  {q:"Ctrl+B Word da?",o:["Kursiv","Qalin (Bold)","Tagiga chiziq","Saqlash"],a:1,e:"Ctrl+B = Bold (qalin matn)."},
+  {q:"=SUM(2,3,5) natijasi?",o:["5","8","10","15"],a:2,e:"2+3+5=10. SUM barcha sonlarni qo'shadi."},
+  {q:"DNS nima qiladi?",o:["Himoya","Domen→IP ga o'giradi","Tezlashtiradi","Saqlaydi"],a:1,e:"DNS domen nomini IP manzilga o'giradi."},
+  {q:"SSD HDD dan?",o:["Arzon","Tezroq, chidamli","Katta","Og'ir"],a:1,e:"SSD elektron chip — 5-10x tezroq."},
+  {q:"1 Bayt necha bit?",o:["4","6","8","16"],a:2,e:"1 Bayt = 8 Bit. Standart butun dunyo bo'yicha."},
+  {q:"Monitor qanday qurilma?",o:["Input","Output","Ikkalasi","Saqlash"],a:1,e:"Monitor tasvirni ko'rsatadi — OUTPUT."},
+  {q:"Sensorli ekran?",o:["Input","Output","Ham input, ham output","Saqlash"],a:2,e:"Touchscreen ikki tomonlama: input+output!"},
+  {q:"Word sahifa margins qaysi menyu?",o:["Insert","View","Layout","Home"],a:2,e:"Layout → Margins → Custom Margins."},
+  {q:"Python print() nima?",o:["Kiritish","Ekranga chiqarish","Saqlash","O'chirish"],a:1,e:"print() ekranga ma'lumot chiqaradi."},
+  {q:"CIA Triad nima?",o:["Agentlik","C+I+A tamoyillar","Antivirus","Protokol"],a:1,e:"Confidentiality+Integrity+Availability."},
+  {q:"Firewall nima?",o:["Antivirus","Ruxsatsiz kirishni bloklaydi","Tezlashtiradi","Disk"],a:1,e:"Firewall tarmoqni himoya qiladi."},
+  {q:"=IF(5>3,\"HA\",\"YO'Q\") natijasi?",o:["YO'Q","HA","5","3"],a:1,e:"5>3 to'g'ri → 'HA' qaytariladi."},
+  {q:"2FA nima?",o:["Ikki parol","Parol+qo'shimcha tasdiqlash","Ikki brauzer","Ikki antivirus"],a:1,e:"Two-Factor Authentication — ekstra himoya."},
+  {q:"Algoritm xossalari?",o:["2 ta","3 ta","4 ta","5 ta"],a:2,e:"Aniqlik, Cheklilik, Natijavilik, Umumiylik — 4 ta."},
+  {q:"Blok-sxemada romb nima?",o:["Boshlanish","Amal","Shart","Kiritish"],a:2,e:"Romb — shart bloki. HA/YO'Q ikki yo'nalish."}
+];
+
+// ===== STATE =====
+var START = new Date(2026,3,25);
+var TODAY = new Date(2026,3,26);
+var done = [];
+var curDay = -1;
+var curFilt = null;
+var qz = {ans:{}, cur:0, q:[]};
+
+function save(){try{localStorage.setItem('c60v3',JSON.stringify(done))}catch(e){}}
+function load(){try{var d=JSON.parse(localStorage.getItem('c60v3')||'[]');done=Array.isArray(d)?d:[]}catch(e){done=[]}}
+
+// ===== DATE HELPERS =====
+var MON = ['Yan','Fev','Mar','Apr','May','Iyn','Iyl','Avg','Sen','Okt','Noy','Dek'];
+var MONF = ['Yanvar','Fevral','Mart','Aprel','May','Iyun','Iyul','Avgust','Sentabr','Oktabr','Noyabr','Dekabr'];
+var DOW = ['Yak','Dush','Ses','Chor','Pay','Jum','Shan'];
+
+function gd(i){
+  var d=new Date(START);d.setDate(d.getDate()+i);
+  return {short:d.getDate()+'-'+MON[d.getMonth()],full:d.getDate()+'-'+MONF[d.getMonth()]+' 2026',dow:DOW[d.getDay()]};
+}
+function ti(){return Math.round((TODAY-START)/86400000)}
+function isT(i){var d=new Date(START);d.setDate(d.getDate()+i);return d.toDateString()===TODAY.toDateString()}
+
+// ===== INIT =====
+function init(){
+  load();
+  var idx=ti();
+  if(idx>=0&&idx<60){var dt=gd(idx);document.getElementById('topDate').textContent='📅 '+dt.full+', '+dt.dow}
+  buildSb(null);
+  updStats();
+  updDash();
+}
+
+// ===== SIDEBAR =====
+function buildSb(f){
+  var el=document.getElementById('sbl');
+  el.innerHTML='';
+  for(var i=0;i<60;i++){
+    var dm=DM[i];
+    if(f!==null&&f!==undefined&&dm.p!==f)continue;
+    var dt=gd(i);
+    var isDone=done.indexOf(i)>=0;
+    var isToday=isT(i);
+    var isSel=curDay===i;
+    var btn=document.createElement('button');
+    btn.className='sb-item'+(isDone?' done':'')+(isToday?' tod':'')+(isSel?' sel':'');
+    btn.innerHTML='<div class="sb-chk">'+(isDone?'✓':'')+'</div>'
+      +'<span class="sb-dt">'+dt.short+'</span>'
+      +'<span class="sb-nm">'+dm.e+' '+dm.t+'</span>';
+    (function(idx){btn.onclick=function(){openDay(idx)}})(i);
+    el.appendChild(btn);
+  }
+}
+
+// ===== STATS =====
+function updStats(){
+  var n=done.length,pct=Math.round(n/60*100);
+  document.getElementById('sbf').style.width=pct+'%';
+  document.getElementById('sbdn').textContent=n+' bajarildi';
+  document.getElementById('s1').textContent=n;
+  document.getElementById('s2').textContent=60-n;
+  document.getElementById('s4').textContent=pct+'%';
+  var str=0,idx=ti();
+  for(var i=idx;i>=0;i--){if(done.indexOf(i)>=0)str++;else break;}
+  document.getElementById('s3').textContent=str;
+  for(var p=0;p<3;p++){
+    var tot=0,dn=0;
+    for(var j=0;j<60;j++){if(DM[j].p===p){tot++;if(done.indexOf(j)>=0)dn++;}}
+    var pp=tot>0?Math.round(dn/tot*100):0;
+    document.getElementById('pb'+p).style.width=pp+'%';
+    document.getElementById('pn'+p).textContent=dn+'/'+tot;
+  }
+}
+
+function updDash(){
+  var idx=ti();
+  var h=new Date().getHours();
+  var gr=h<12?'Xayrli tong':h<18?'Xayrli kun':'Xayrli kech';
+  document.getElementById('hg').textContent=gr+', do\'stim! 👋';
+  if(idx>=0&&idx<60){
+    var dm=DM[idx],dt=gd(idx);
+    document.getElementById('temo').textContent=dm.e;
+    document.getElementById('tdt').textContent=dt.full+' — '+(idx+1)+'-kun';
+    document.getElementById('tttl').textContent=dm.t;
+    document.getElementById('tdsc').textContent='Bosing va o\'rganishni boshlang!';
+    var n=done.length,pct=Math.round(n/60*100);
+    var tags=['🚀 Birinchi qadam — eng muhimi!','⚡ Zo\'r ketmoqdasiz!','💪 Yarim yo\'l bosib o\'tdingiz!','🔥 Imtihon yaqin!','🏆 Siz tayyorsiz!'];
+    document.getElementById('htag').textContent=pct<20?tags[0]:pct<40?tags[1]:pct<60?tags[2]:pct<80?tags[3]:tags[4];
+  }
+}
+
+// ===== NAVIGATION =====
+var MOTIV=['💪 Har kun bir qadam — 60 kundagi zafar!','🚀 Bilim — eng kuchli qurol!','🔥 Bugun qiyin bo\'lsa — ertaga oson!','🛡️ Kelajakni himoya qilish uchun o\'rgan!','⚡ Sen muvaffaqiyatga loyiqsan!','🎯 Maqsad aniq — IIV Akademiyasi!','🌟 Har dars — imtihonga bir qadam!','💡 Qiyin savollar — kuchli mutaxassislar uchun!','🔑 Tayyorgarlik — muvaffaqiyat kaliti!','🏆 60 kun va sen yangi darajada!'];
+
+function showDash(){
+  document.getElementById('dash').style.display='block';
+  document.getElementById('dv').style.display='none';
+  buildSb(curFilt);
+}
+
+function filt(p,btn){
+  curFilt=p;
+  if(btn){document.querySelectorAll('.sb-f').forEach(function(b){b.classList.remove('on')});btn.classList.add('on')}
+  buildSb(p);
+  if(p!==null&&p!==undefined) showDash();
+}
+
+function openToday(){var idx=ti();if(idx>=0&&idx<60)openDay(idx)}
+
+function openDay(idx){
+  curDay=idx;
+  var dm=DM[idx],dt=gd(idx);
+  document.getElementById('dash').style.display='none';
+  document.getElementById('dv').style.display='block';
+  document.getElementById('dvn').textContent=String(idx+1).padStart(2,'0');
+  document.getElementById('dvd').textContent=dt.full+', '+dt.dow;
+  document.getElementById('dvt').textContent=dm.e+' '+dm.t;
+  document.getElementById('dvds').textContent=(idx+1)+'-kun. Mavzu: '+dm.t;
+  document.getElementById('dvm').textContent=MOTIV[idx%MOTIV.length];
+  stab('th',document.querySelector('.tab'));
+  buildPanels(idx);
+  var isDone=done.indexOf(idx)>=0;
+  var b=document.getElementById('dob');
+  b.textContent=isDone?'✅ Bajarildi ✓ (bekor qilish uchun bosing)':'✅ Kun bajarildi deb belgilash';
+  b.className='db'+(isDone?' dn':'');
+  buildSb(curFilt);
+  window.scrollTo(0,0);
+}
+
+function stab(n,el){
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('on')});
+  document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('on')});
+  if(el)el.classList.add('on');
+  document.getElementById('p'+n).classList.add('on');
+}
+
+// ===== PANELS =====
+function buildPanels(idx){
+  var dm=DM[idx];
+  // Theory
+  document.getElementById('pth').innerHTML=getTheory(idx);
+  // Video
+  var vu='https://www.youtube.com/results?search_query='+encodeURIComponent(dm.t+' uzbekcha');
+  var vu2='https://www.youtube.com/results?search_query='+encodeURIComponent('informatika amaliyot uzbekcha');
+  document.getElementById('pvi').innerHTML='<div class="vg">'
+    +'<a class="vc" href="'+vu+'" target="_blank"><div class="vth"><span class="vpl">▶</span>'+dm.e+'</div><div class="vi"><h4>'+dm.t+' — video dars</h4><p>📺 YouTube · O\'zbek tilidagi darslar</p><span class="vtag">▶ YouTube da ko\'rish</span></div></a>'
+    +'<a class="vc" href="'+vu2+'" target="_blank"><div class="vth"><span class="vpl">▶</span>💻</div><div class="vi"><h4>Amaliy mashq videolari</h4><p>📺 YouTube · Kompyuter amaliyot</p><span class="vtag">▶ YouTube da ko\'rish</span></div></a>'
+    +'<a class="vc" href="https://www.youtube.com/results?search_query=IIV+Akademiyasi+kiberxavfsizlik" target="_blank"><div class="vth"><span class="vpl">▶</span>🏛️</div><div class="vi"><h4>IIV Akademiyasi haqida</h4><p>📺 YouTube · Rasmiy ma\'lumot</p><span class="vtag">▶ YouTube da ko\'rish</span></div></a>'
+    +'</div><div class="vnote">💡 Videolar yangi tabda ochiladi. Ko\'rib qayting!</div>';
+  // Practice
+  document.getElementById('ppr').innerHTML='<div class="pw"><div class="pc"><h4>📋 Kunlik amaliyot topshiriqlari</h4><div class="ps">'
+    +'<div class="pst"><div class="pn">1</div><div class="pt">Mavzu bo\'yicha videoni to\'liq ko\'ring</div></div>'
+    +'<div class="pst"><div class="pn">2</div><div class="pt">Asosiy tushunchalarni daftarga yozing</div></div>'
+    +'<div class="pst"><div class="pn">3</div><div class="pt">Kompyuterda amaliy mashq bajaring</div></div>'
+    +'<div class="pst"><div class="pn">4</div><div class="pt">Bajarilib bo\'lgan ishni saqlang</div></div>'
+    +'<div class="pst"><div class="pn">5</div><div class="pt">Testni yeching — 80%+ maqsad!</div></div>'
+    +'</div></div>'
+    +getExtraPractice(idx)
+    +'</div>';
+  // Quiz
+  var qArr=[];
+  for(var i=0;i<5;i++) qArr.push(QBANK[(idx*3+i)%QBANK.length]);
+  qz={ans:{},cur:0,q:qArr};
+  renderQ();
+  // Chat
+  buildChat(dm);
+}
+
+function getExtraPractice(idx){
+  var extras={
+    0:'<div class="pc"><h4>🖩 Calculator bilan sinash</h4><div class="ps"><div class="pst"><div class="pn">1</div><div class="pt">Start → Calculator → View → Programmer</div></div><div class="pst"><div class="pn">2</div><div class="pt">25 kiriting → BIN, OCT, HEX ko\'ring</div></div><div class="pst"><div class="pn">3</div><div class="pt">255 kiriting → 11111111 bo\'lishi kerak</div></div></div></div>',
+    1:'<div class="pc"><h4>🖥️ Kompyuter xususiyatlarini aniqlash</h4><div class="ps"><div class="pst"><div class="pn">1</div><div class="pt">Windows + Pause/Break bosing</div></div><div class="pst"><div class="pn">2</div><div class="pt">CPU nomi va GHz ni yozing</div></div><div class="pst"><div class="pn">3</div><div class="pt">RAM hajmini yozing</div></div></div></div>',
+    3:'<div class="pc"><h4>📝 Word amaliyot — 20 daqiqa</h4><div class="ps"><div class="pst"><div class="pn">1</div><div class="pt">Layout→Margins: Chap 3sm, O\'ng 1.5sm, Yuqori/Past 2sm</div></div><div class="pst"><div class="pn">2</div><div class="pt">Sarlavha: Times New Roman 16pt Bold Markaz</div></div><div class="pst"><div class="pn">3</div><div class="pt">3 paragraf matn Justify tekislang</div></div><div class="pst"><div class="pn">4</div><div class="pt">Ctrl+S → \'Word_Mashq.docx\' saqlang</div></div></div></div>',
+    4:'<div class="pc"><h4>📊 Excel amaliyot — 15 daqiqa</h4><div class="ps"><div class="pst"><div class="pn">1</div><div class="pt">A1:Ism, B1:Matematika, C1:Informatika, D1:O\'rtacha</div></div><div class="pst"><div class="pn">2</div><div class="pt">10 talaba ismi va baholari kiriting (50-100)</div></div><div class="pst"><div class="pn">3</div><div class="pt">D2: =AVERAGE(B2:C2) → pastga torting</div></div><div class="pst"><div class="pn">4</div><div class="pt">Ustunli diagramma yarating</div></div></div></div>',
+    5:'<div class="pc"><h4>🌐 Tarmoq buyruqlari</h4><div class="ps"><div class="pst"><div class="pn">1</div><div class="pt">Windows+R → cmd → OK</div></div><div class="pst"><div class="pn">2</div><div class="pt">ipconfig → IPv4 manzilni yozing</div></div><div class="pst"><div class="pn">3</div><div class="pt">ping google.com → ms vaqtni kuzating</div></div></div></div>'
+  };
+  return extras[idx]||'';
+}
+
+// ===== QUIZ =====
+function renderQ(){
+  var q=qz.q,cur=qz.cur,ans=qz.ans,total=q.length;
+  var L=['A','B','C','D'];
+  var allDone=Object.keys(ans).length>=total&&cur>=total;
+  var html='<div class="qw"><div class="qtop"><h3>🧠 Bilim Testi</h3><div class="qpr">'+(Math.min(cur+1,total))+'/'+total+'</div></div>'
+    +'<div class="qpb"><div class="qpf" style="width:'+(Math.min(cur+1,total)/total*100)+'%"></div></div>';
+  if(allDone){
+    var sc=0;for(var k in ans){if(+ans[k]===q[k].a)sc++;}
+    var pct=Math.round(sc/total*100);
+    html+='<div class="score-box on"><div class="sbig">'+sc+'/'+total+'</div>'
+      +'<div class="smsg">'+(pct>=80?'Ajoyib! Tayyorsiz!':pct>=60?'Yaxshi! Biroz takrorlang.':'Ko\'proq mashq!')+'</div>'
+      +'<span class="sico">'+(pct>=80?'🏆':pct>=60?'💪':'📚')+'</span>'
+      +'<div style="margin-top:16px"><button class="btn bp" onclick="restQ()">🔄 Qayta</button></div></div>';
+  } else {
+    var qi=q[cur];
+    var answered=ans[cur]!==undefined;
+    html+='<div class="qc"><div class="qnum">SAVOL '+(cur+1)+'</div><div class="qtxt">'+qi.q+'</div><div class="qopts">';
+    for(var i=0;i<qi.o.length;i++){
+      var cl='';if(answered){if(i===qi.a)cl=' ok';else if(+ans[cur]===i)cl=' ng';}
+      html+='<button class="qopt'+cl+'" '+(answered?'disabled':'')+' onclick="ansQ('+i+')">'
+        +'<div class="ql">'+L[i]+'</div>'+qi.o[i]+'</button>';
+    }
+    html+='</div>';
+    if(answered){
+      var ok=+ans[cur]===qi.a;
+      html+='<div class="qexp on '+(ok?'ok':'ng')+'">'+(ok?'✅':'❌')+' '+qi.e+'</div>';
+    }
+    html+='</div><div class="qnav">'
+      +'<button class="btn bo bsm" onclick="prevQ()" '+(cur===0?'disabled':'')+'>← Oldingi</button>'
+      +'<span class="qsc">'+Object.keys(ans).filter(function(k){return +ans[k]===q[k].a}).length+'/'+Object.keys(ans).length+' to\'g\'ri</span>'
+      +(answered?'<button class="btn bp bsm" onclick="nextQ()">'+(cur===total-1?'📊 Natija':'Keyingi →')+'</button>':'')
+      +'</div>';
+  }
+  html+='</div>';
+  document.getElementById('pqu').innerHTML=html;
+}
+function ansQ(i){qz.ans[qz.cur]=i;renderQ()}
+function nextQ(){if(qz.cur<qz.q.length-1)qz.cur++;else qz.cur=qz.q.length;renderQ()}
+function prevQ(){if(qz.cur>0){qz.cur--;renderQ()}}
+function restQ(){qz.ans={};qz.cur=0;renderQ()}
+
+// ===== CHAT =====
+var BOT={
+  "bit":["Bit = Binary digIT. 0 yoki 1. 8 bit = 1 Bayt!"],
+  "bayt":["1 Bayt = 8 bit. 1 KB = 1024 Bayt. 1 MB = 1024 KB."],
+  "ram":["RAM vaqtinchalik xotira. Kompyuter o'chsa yo'qoladi!"],
+  "cpu":["CPU kompyuter miyasi. Intel, AMD. GHz da tezlik."],
+  "ssd":["SSD tezroq, HDD arzonroq. SSD elektron chip."],
+  "virus":["Virus zararli dastur. Antivirus bilan himoyalaning!"],
+  "fishing":["Fishing soxta sayt orqali parol o'g'irlash. HTTPS tekshiring!"],
+  "dns":["DNS google.com ni IP manzilga o'giradi."],
+  "word":["Word: Ctrl+B qalin, Layout→Margins sahifa. Sarlavha: 16pt Bold Markaz."],
+  "excel":["Excel: =SUM() yig'indi, =AVERAGE() o'rtacha, =IF() shart."],
+  "python":["Python: print() chiqarish, input() kiritish, if/elif/else shart."],
+  "suhbat":["Suhbat: 2-4 jumla, qisqa, aniq. Nega kiberxavfsizlik? IIV? Kelajak?"],
+  "imtihon":["Imtihon: Suhbat+Nazariy+Amaliy. Word 20 min, Excel 15 min. Tezlik muhim!"],
+  "https":["HTTPS shifrlangan protokol. Qulf belgisi. Ma'lumotlar xavfsiz."],
+  "ip":["IPv4: 192.168.1.1 — 4 ta 0-255 son. CMD→ipconfig bilan ko'ring."]
+};
+
+function buildChat(dm){
+  document.getElementById('pch').innerHTML='<div class="chw">'
+    +'<div class="chm" id="chm"><div class="mr b"><div class="mav bav">🤖</div>'
+    +'<div><div class="mb">Salom! <b>'+dm.t+'</b> mavzusi bo\'yicha savol bering! 💬</div>'
+    +'<div class="mt">Hozir</div></div></div></div>'
+    +'<div class="qq">'
+    +'<button class="qqb" onclick="sm(\'Mavzu nima?\')">Mavzu nima?</button>'
+    +'<button class="qqb" onclick="sm(\'Imtihon uchun muhimi?\')">Imtihon uchun muhimi?</button>'
+    +'<button class="qqb" onclick="sm(\'Qanday mashq qilaman?\')">Qanday mashq qilaman?</button>'
+    +'<button class="qqb" onclick="sm(\'Eng qiyin joyi?\')">Eng qiyin joyi?</button>'
+    +'</div>'
+    +'<div class="cir"><input class="ci" id="chi" placeholder="Savol yozing..." onkeydown="if(event.key===\'Enter\')si()">'
+    +'<button class="btn bp bsm" onclick="si()">Yuborish</button></div></div>';
+}
+function si(){var el=document.getElementById('chi');if(!el||!el.value.trim())return;sm(el.value.trim());el.value='';}
+function sm(t){am(t,'u');setTimeout(function(){am(gr(t),'b')},500)}
+function am(t,r){
+  var m=document.getElementById('chm');if(!m)return;
+  var now=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  var d=document.createElement('div');d.className='mr '+r;
+  var av=r==='b'?'<div class="mav bav">🤖</div>':'';
+  var av2=r==='u'?'<div class="mav uav">👤</div>':'';
+  d.innerHTML=av+'<div><div class="mb">'+t+'</div><div class="mt">'+now+'</div></div>'+av2;
+  m.appendChild(d);m.scrollTop=m.scrollHeight;
+}
+function gr(msg){
+  var l=msg.toLowerCase();
+  for(var k in BOT){if(l.indexOf(k)>=0)return BOT[k][0]}
+  if(l.indexOf('mavzu')>=0||l.indexOf('nima')>=0)return 'Bu dars: '+DM[curDay].t+'. Videolarni ko\'ring!';
+  if(l.indexOf('muhim')>=0||l.indexOf('imtihon')>=0)return 'Imtihon uchun: Suhbat+Nazariy+Amaliy. Tezlik va aniqlik!';
+  if(l.indexOf('mashq')>=0)return 'Amaliyot bo\'limiga o\'ting — bosqichma-bosqich!';
+  if(l.indexOf('qiyin')>=0)return 'Qiyin joylarni videoda ko\'ring. Bir necha marta takrorlang!';
+  return 'Videolar va amaliyot bo\'limida ko\'proq ma\'lumot bor. Savolingizni aniqroq bering!';
+}
+
+// ===== DONE =====
+function togDone(){
+  var i=done.indexOf(curDay);
+  if(i>=0)done.splice(i,1);else done.push(curDay);
+  save();updStats();updDash();
+  var isDone=done.indexOf(curDay)>=0;
+  var b=document.getElementById('dob');
+  if(isDone){b.textContent='🎉 Barakalla! Kun bajarildi!';setTimeout(function(){b.textContent='✅ Bajarildi ✓ (bekor qilish uchun bosing)';b.className='db dn'},2000)}
+  else{b.textContent='✅ Kun bajarildi deb belgilash';b.className='db';}
+  buildSb(curFilt);
+}
+
+window.onload=init;
+</script>
+</body>
+</html>
